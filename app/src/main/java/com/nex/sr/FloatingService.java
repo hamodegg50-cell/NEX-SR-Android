@@ -129,18 +129,17 @@ public class FloatingService extends Service {
 
     private void startRec() {
         try {
-            DisplayMetrics dm = new DisplayMetrics();
-            wm.getDefaultDisplay().getRealMetrics(dm);
+            if (MainActivity.projectionData == null) {
+                Intent i = new Intent(this, MainActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return;
+            }
+            DisplayMetrics dm = new DisplayMetrics(); wm.getDefaultDisplay().getRealMetrics(dm);
             int w = dm.widthPixels, h = dm.heightPixels;
-            if (qualityMode == 0) { // 540p خفيف للأجهزة الضعيفة
-                float ratio = (float) w / h;
-                if (w > h) { h = 540; w = ((int)(540 * ratio) / 2) * 2; }
-                else { w = 540; h = ((int)(540 / ratio) / 2) * 2; }
-            } else if (qualityMode == 2) { // 1080p
-                float ratio = (float) w / h;
-                if (w > h) { h = 1080; w = ((int)(1080 * ratio) / 2) * 2; }
-                else { w = 1080; h = ((int)(1080 / ratio) / 2) * 2; }
-            } else { w = (w / 2) * 2; h = (h / 2) * 2; }
+            if (qualityMode == 0) { float r = (float) w / h; if (w > h) { h = 540; w = ((int)(540 * r) / 2) * 2; } else { w = 540; h = ((int)(540 / r) / 2) * 2; } }
+            else if (qualityMode == 2) { float r = (float) w / h; if (w > h) { h = 1080; w = ((int)(1080 * r) / 2) * 2; } else { w = 1080; h = ((int)(1080 / r) / 2) * 2; } }
+            else { w = (w / 2) * 2; h = (h / 2) * 2; }
 
             ContentValues cv = new ContentValues();
             cv.put(MediaStore.Video.Media.DISPLAY_NAME, "NEX_SR_" + System.currentTimeMillis() + ".mp4");
@@ -153,26 +152,25 @@ public class FloatingService extends Service {
             mr.setVideoSource(MediaRecorder.VideoSource.SURFACE);
             mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
             mr.setOutputFile(pfd.getFileDescriptor());
-            mr.setVideoSize(w, h);
-            mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
+            mr.setVideoSize(w, h); mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
             if (micOn) mr.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
-            mr.setVideoEncodingBitRate(qualityMode == 0 ? 3000000 : 8000000);
-            mr.setVideoFrameRate(60);
+            mr.setVideoEncodingBitRate(qualityMode == 0 ? 3000000 : 8000000); mr.setVideoFrameRate(60);
             mr.prepare();
 
             MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-            mp = mpm.getMediaProjection(MainActivity.projectionCode, MainActivity.projectionData);
+            mp = mpm.getMediaProjection(MainActivity.projectionCode, (Intent) MainActivity.projectionData.clone());
+            MainActivity.projectionData = null;
             vd = mp.createVirtualDisplay("NEX_SR", w, h, dm.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, mr.getSurface(), null, null);
             mr.start();
 
-            isRecording = true; seconds = 0;
-            btnRec.setText("■ إيقاف");
-            txtTimer.setVisibility(View.VISIBLE);
-            btnSet.setVisibility(View.GONE);
-            btnClose.setVisibility(View.GONE);
+            isRecording = true; seconds = 0; btnRec.setText("■ إيقاف"); txtTimer.setVisibility(View.VISIBLE); btnSet.setVisibility(View.GONE); btnClose.setVisibility(View.GONE);
             handler.postDelayed(timerTask, 1000);
-        } catch (Exception e) { Toast.makeText(this, "خطأ: " + e.getMessage(), Toast.LENGTH_SHORT).show(); }
+        } catch (Exception e) {
+            MainActivity.projectionData = null;
+            Toast.makeText(this, "اضغط بدء مرة أخرى لمنح الإذن", Toast.LENGTH_SHORT).show();
+        }
     }
+
 
     private void stopRec() {
         try {
