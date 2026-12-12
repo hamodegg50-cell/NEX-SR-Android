@@ -172,7 +172,7 @@ public class FloatingService extends Service {
     }
 
 
-       private void stopRec() {
+    private void stopRec() {
         isRecording = false;
         handler.removeCallbacks(timerTask);
         btnRec.setText("● بدء");
@@ -187,6 +187,18 @@ public class FloatingService extends Service {
             Toast.makeText(this, "✔ تم الحفظ في الاستوديو (Movies/FF RS)", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Toast.makeText(this, "تم الإيقاف", Toast.LENGTH_SHORT).show();
-    @Override public void onDestroy() { if (isRecording) stopRec(); if (capsule != null) wm.removeView(capsule); super.onDestroy(); }
-    @Override public IBinder onBind(Intent i) { return null; }
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (isRecording) stopRec();
+        if (capsule != null) wm.removeView(capsule);
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent i) {
+        return null;
+    }
 }
