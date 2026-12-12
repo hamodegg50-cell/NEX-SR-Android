@@ -1,4 +1,4 @@
-name: Build NEX SR APK
+name: Build NEX SR 
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -9,7 +9,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Build Debug APK
         run: |
           gradle wrapper --gradle-version 8.5
